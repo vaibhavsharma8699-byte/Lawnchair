@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Rect
 import android.graphics.RectF
+import android.provider.Settings
 import android.util.AttributeSet
 import android.view.View
 import android.widget.FrameLayout
@@ -25,6 +26,7 @@ import app.lawnchair.preferences2.asState
 import app.lawnchair.preferences2.firstCached
 import app.lawnchair.qsb.providers.AppSearch
 import app.lawnchair.qsb.providers.Google
+import app.lawnchair.qsb.providers.OneSpot
 import app.lawnchair.qsb.providers.PixelSearch
 import app.lawnchair.qsb.providers.QsbSearchProvider
 import app.lawnchair.ui.preferences.PreferenceActivity
@@ -104,8 +106,15 @@ class LawnQsbLayout(context: Context, attrs: AttributeSet?) : FrameLayout(contex
                         val actions = QsbActions(
                             onQsbClick = {
                                 val launcher = context.launcher
+                                val oneSpotBarEnabled = Settings.Secure.getInt(
+                                    context.contentResolver,
+                                    "onespot_search_bar_enabled",
+                                    1,
+                                ) == 1
                                 launcher.lifecycleScope.launch {
-                                    if (prefs2.matchHotseatQsbStyle.firstCached()) {
+                                    if (oneSpotBarEnabled && searchProvider == OneSpot) {
+                                        OneSpot.launch(launcher)
+                                    } else if (prefs2.matchHotseatQsbStyle.firstCached()) {
                                         val searchUiManager = launcher.appsView.searchUiManager
                                         searchUiManager.setDirectFocus(true)
                                         searchUiManager.editText?.showKeyboard()

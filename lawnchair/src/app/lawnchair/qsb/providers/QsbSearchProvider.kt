@@ -124,6 +124,7 @@ sealed class QsbSearchProvider(
 
         fun values() = listOf(
             AppSearch,
+            OneSpot,
             Google,
             GoogleGo,
             Youtube,

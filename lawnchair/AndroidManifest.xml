@@ -43,6 +43,16 @@
     <!-- Support non-cellular enabled devices -->
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
 
+    <queries>
+        <package android:name="com.onespot.launcher" />
+        <intent>
+            <action android:name="com.onespot.action.LAUNCH_SEARCH" />
+        </intent>
+        <intent>
+            <action android:name="com.onespot.action.ONBOARDING" />
+        </intent>
+    </queries>
+
     <!-- Support Circle-to-Search (Omni) for QuickSwitch -->
     <uses-permission android:name="android.permission.ACCESS_CONTEXTUAL_SEARCH"
         tools:ignore="ProtectedPermissions" />

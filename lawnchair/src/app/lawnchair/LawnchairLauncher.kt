@@ -23,6 +23,7 @@ import android.content.Intent
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import android.os.Bundle
+import android.provider.Settings
 import android.util.Pair
 import android.view.Display
 import android.view.View
@@ -98,6 +99,7 @@ import kotlinx.coroutines.launch
 class LawnchairLauncher : QuickstepLauncher() {
     private val defaultOverlay by unsafeLazy { OverlayCallbackImpl(this) }
     private val prefs by unsafeLazy { PreferenceManager.getInstance(this) }
+    private var oneSpotOnboardingScheduled = false
     private val preferenceManager2 by unsafeLazy { PreferenceManager2.getInstance(this) }
     private val insetsController: WindowInsetsControllerCompat by lazy {
         val window = launcher.window
@@ -473,6 +475,7 @@ class LawnchairLauncher : QuickstepLauncher() {
         super.onResume()
         restartIfPending()
         refreshPredictionContainersFromModel()
+        scheduleOneSpotOnboardingIfNeeded()
 
         dragLayer.viewTreeObserver.addOnDrawListener(
             object : ViewTreeObserver.OnDrawListener {
@@ -492,6 +495,35 @@ class LawnchairLauncher : QuickstepLauncher() {
                 }
             },
         )
+    }
+
+    private fun scheduleOneSpotOnboardingIfNeeded() {
+        val cr = contentResolver
+        val provisioned = Settings.Global.getInt(cr, Settings.Global.DEVICE_PROVISIONED, 0) == 1
+        val userSetup = Settings.Secure.getInt(cr, "user_setup_complete", 0) == 1
+        val done = Settings.Secure.getInt(cr, "onespot_onboarding_done", 0) == 1
+        if (oneSpotOnboardingScheduled || !provisioned || !userSetup || done) {
+            return
+        }
+        oneSpotOnboardingScheduled = true
+        dragLayer.postDelayed({
+            if (isDestroyed || isFinishing) {
+                oneSpotOnboardingScheduled = false
+                return@postDelayed
+            }
+            val stillPending = Settings.Secure.getInt(contentResolver, "onespot_onboarding_done", 0) == 0
+            if (!stillPending) return@postDelayed
+            if (!hasWindowFocus()) {
+                oneSpotOnboardingScheduled = false
+                return@postDelayed
+            }
+            val onboardingIntent = Intent("com.onespot.action.ONBOARDING")
+                .setPackage("com.onespot.launcher")
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            if (packageManager.resolveActivity(onboardingIntent, 0) != null) {
+                startActivity(onboardingIntent)
+            }
+        }, 1200L)
     }
 
     override fun onStateSetEnd(state: LauncherState) {

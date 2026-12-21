@@ -1,6 +1,7 @@
 package app.lawnchair.gestures
 
 import android.graphics.PointF
+import android.provider.Settings
 import android.view.MotionEvent
 import android.view.ViewConfiguration
 import androidx.lifecycle.lifecycleScope
@@ -28,6 +29,7 @@ class VerticalSwipeTouchController(
 
     private var overrideSwipeUp = false
     private var overrideSwipeDown = false
+    private var usingOpenOneSpot = false
     private var overrideTwoFingerSwipeUp = false
     private var overrideTwoFingerSwipeDown = false
 
@@ -52,7 +54,10 @@ class VerticalSwipeTouchController(
                 .onEach { overrideSwipeUp = it != prefs.swipeUpGestureHandler.defaultValue && it !is GestureHandlerConfig.OpenAppDrawer }
                 .launchIn(this)
             prefs.swipeDownGestureHandler.get()
-                .onEach { overrideSwipeDown = it != prefs.swipeDownGestureHandler.defaultValue && it !is GestureHandlerConfig.OpenNotifications }
+                .onEach {
+                    usingOpenOneSpot = it is GestureHandlerConfig.OpenOneSpot
+                    overrideSwipeDown = it !is GestureHandlerConfig.OpenNotifications
+                }
                 .launchIn(this)
             // Override when a custom gesture handler is configured, as launcher does not handle these by default
             prefs.twoFingerSwipeUpGestureHandler.get()
@@ -158,7 +163,12 @@ class VerticalSwipeTouchController(
                 if (overrideSwipeUp) {
                     directions = directions or BothAxesSwipeDetector.DIRECTION_UP
                 }
-                if (overrideSwipeDown) {
+                val oneSpotSwipeActive = !usingOpenOneSpot || Settings.Secure.getInt(
+                    launcher.contentResolver,
+                    "onespot_swipe_down_enabled",
+                    1,
+                ) == 1
+                if (overrideSwipeDown && oneSpotSwipeActive) {
                     directions = directions or BothAxesSwipeDetector.DIRECTION_DOWN
                 }
             }
