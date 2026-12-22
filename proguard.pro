@@ -17,6 +17,11 @@
   public static final ** CREATOR;
 }
 
+# Preserve Jetpack Compose $stable fields across R8 optimization/class merging
+-keepclassmembers class * {
+  public static final int $stable;
+}
+
 # Lawnchair specific rules.
 -keep,allowshrinking,allowoptimization class app.lawnchair.LawnchairProto$* { *; }
 -keep,allowshrinking,allowoptimization class app.lawnchair.LawnchairApp { *; }
