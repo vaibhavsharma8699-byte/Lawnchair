@@ -22,10 +22,12 @@ import app.lawnchair.preferences2.PreferenceManager2;
  */
 public class AppFilter {
 
+    private final String mPackageName;
     private final Set<ComponentName> mFilteredComponents;
 
     @Inject
     public AppFilter(@ApplicationContext Context context) {
+        mPackageName = context.getPackageName();
         mFilteredComponents = Arrays.stream(
                 context.getResources().getStringArray(R.array.filtered_components))
                 .map(ComponentName::unflattenFromString)
@@ -33,6 +35,9 @@ public class AppFilter {
     }
 
     public boolean shouldShowApp(ComponentName app) {
+        if (app != null && mPackageName.equals(app.getPackageName())) {
+            return false;
+        }
         return !mFilteredComponents.contains(app);
     }
 }

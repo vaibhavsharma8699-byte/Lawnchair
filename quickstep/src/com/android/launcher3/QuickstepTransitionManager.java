@@ -202,10 +202,10 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
      */
     public static final int STATUS_BAR_TRANSITION_PRE_DELAY = 96;
 
-    public static final long APP_LAUNCH_DURATION = 740;
+    public static final long APP_LAUNCH_DURATION = 500;
 
-    public static final long APP_LAUNCH_ALPHA_DURATION = 260;
-    public static final long APP_LAUNCH_ALPHA_START_DELAY = 0;
+    public static final long APP_LAUNCH_ALPHA_DURATION = 50;
+    public static final long APP_LAUNCH_ALPHA_START_DELAY = 25;
 
     public static final int ANIMATION_NAV_FADE_IN_DURATION = 266;
     public static final int ANIMATION_NAV_FADE_OUT_DURATION = 133;
@@ -218,7 +218,7 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
 
     public static final int RECENTS_LAUNCH_DURATION = 336;
     private static final int LAUNCHER_RESUME_START_DELAY = 100;
-    private static final int CLOSING_TRANSITION_DURATION_MS = 600;
+    private static final int CLOSING_TRANSITION_DURATION_MS = 250;
     public static final int SPLIT_LAUNCH_DURATION = 370;
     public static final int SPLIT_DIVIDER_ANIM_DURATION = 100;
 
@@ -316,8 +316,10 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
             mSystemUiProxy.setStartingWindowListener(mStartingWindowListener);
         }
 
-        mOpeningXInterpolator = new PathInterpolator(0.35f, 1.04f, 0.25f, 1f);
-        mOpeningInterpolator = new PathInterpolator(0.18f, 0.72f, 0.32f, 1f);
+        mOpeningXInterpolator = AnimationUtils.loadInterpolator(
+                launcher, R.interpolator.app_open_x);
+        mOpeningInterpolator = AnimationUtils.loadInterpolator(
+                launcher, R.interpolator.emphasized_interpolator);
         mCoordinateTransfer = new RemoteAnimationCoordinateTransfer(mLauncher);
         mLatencyTracker = LatencyTracker.getInstance(launcher);
     }
@@ -809,8 +811,8 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
             FloatProp mIconScaleToFitScreen = new FloatProp(prop.initialAppIconScale,
                     prop.finalAppIconScale, mOpeningInterpolator);
             FloatProp mIconAlpha = new FloatProp(prop.iconAlphaStart, 0f,
-                    clampToDuration(mOpeningInterpolator, APP_LAUNCH_ALPHA_START_DELAY,
-                            APP_LAUNCH_ALPHA_DURATION, APP_LAUNCH_DURATION));
+                    clampToDuration(LINEAR, APP_LAUNCH_ALPHA_START_DELAY, APP_LAUNCH_ALPHA_DURATION,
+                            APP_LAUNCH_DURATION));
 
             FloatProp mWindowRadius = new FloatProp(initialWindowRadius, finalWindowRadius,
                     mOpeningInterpolator);
@@ -1585,12 +1587,11 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
         Interpolator alphaInterpolator = isFreeform
                 ? clampToDuration(LINEAR, 0, 100, duration)
                 : clampToDuration(LINEAR, 25, 125, duration);
-        Interpolator closeMotionInterpolator = new PathInterpolator(0.18f, 0.85f, 0.28f, 1f);
         closingAnimator.addUpdateListener(new MultiValueUpdateListener() {
-            FloatProp mDy = new FloatProp(0, translateY, closeMotionInterpolator);
-            FloatProp mScale = new FloatProp(1f, endScale, closeMotionInterpolator);
+            FloatProp mDy = new FloatProp(0, translateY, DECELERATE_1_7);
+            FloatProp mScale = new FloatProp(1f, endScale, DECELERATE_1_7);
             FloatProp mAlpha = new FloatProp(1f, 0f, alphaInterpolator);
-            FloatProp mShadowRadius = new FloatProp(startShadowRadius, 0, closeMotionInterpolator);
+            FloatProp mShadowRadius = new FloatProp(startShadowRadius, 0, DECELERATE_1_7);
 
             @Override
             public void onUpdate(float percent, boolean initOnly) {

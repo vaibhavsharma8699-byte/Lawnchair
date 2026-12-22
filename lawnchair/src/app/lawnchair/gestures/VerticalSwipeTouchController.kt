@@ -166,7 +166,7 @@ class VerticalSwipeTouchController(
                 val oneSpotSwipeActive = !usingOpenOneSpot || Settings.Secure.getInt(
                     launcher.contentResolver,
                     "onespot_swipe_down_enabled",
-                    1,
+                    0,
                 ) == 1
                 if (overrideSwipeDown && oneSpotSwipeActive) {
                     directions = directions or BothAxesSwipeDetector.DIRECTION_DOWN

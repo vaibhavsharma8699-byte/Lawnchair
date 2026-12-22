@@ -57,6 +57,7 @@
         <item>com.google.android.as/com.google.android.apps.miphone.aiai.allapps.main.MainDummyActivity</item>
         <!-- Lawnchair -->
         <item>@string/launcher_component</item>
+        <item>app.lawnchair/app.lawnchair.LawnchairLauncher</item>
     </string-array>
 
     <dimen name="page_indicator_dot_size_v2">6dp</dimen>
