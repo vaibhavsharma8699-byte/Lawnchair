@@ -15,6 +15,7 @@
  */
 package com.android.quickstep;
 
+import static com.android.app.animation.Interpolators.ACCELERATE_1_5;
 import static com.android.app.animation.Interpolators.EXAGGERATED_EASE;
 import static com.android.app.animation.Interpolators.LINEAR;
 import static com.android.launcher3.Flags.enableScalingRevealHomeAnimation;
@@ -37,7 +38,10 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.android.app.animation.Interpolators;
+import com.android.launcher3.DeviceProfile;
+import com.android.launcher3.Hotseat;
 import com.android.launcher3.LauncherState;
+import com.android.launcher3.Utilities;
 import com.android.launcher3.anim.AnimatorPlaybackController;
 import com.android.launcher3.model.data.ItemInfo;
 import com.android.launcher3.statehandlers.DesktopVisibilityController;
@@ -120,6 +124,9 @@ public class LauncherSwipeHandlerV2 extends AbsSwipeUpHandler<
 
         boolean handOffAnimation = TransitionAnimator.Companion.longLivedReturnAnimationsEnabled()
                 && mHandOffAnimationToHome;
+        if (!handOffAnimation && !canUseWorkspaceView && !appCanEnterPip && !mIsSwipeForSplit) {
+            return createAppDrawerHomeAnimationFactory(targetTaskView);
+        }
         if (handOffAnimation || !canUseWorkspaceView || appCanEnterPip || mIsSwipeForSplit) {
             return new LauncherHomeAnimationFactory() {
 
@@ -135,6 +142,96 @@ public class LauncherSwipeHandlerV2 extends AbsSwipeUpHandler<
                     isTargetTranslucent, runningTaskTarget);
         }
         return createIconHomeAnimationFactory(workspaceView, targetTaskView);
+    }
+
+    /**
+     * Animates apps not pinned to the workspace down into the bottom App Drawer dock
+     * rather than fading them out in mid-air.
+     */
+    private HomeAnimationFactory createAppDrawerHomeAnimationFactory(
+            @Nullable TaskView targetTaskView) {
+        return new LauncherHomeAnimationFactory() {
+            @Nullable
+            private RectF mTargetRect;
+            @Nullable
+            private RectFSpringAnim mSiblingAnimation;
+
+            @Nullable
+            @Override
+            public TaskView getTargetTaskView() {
+                return targetTaskView;
+            }
+
+            @Override
+            public boolean isInHotseat() {
+                return true;
+            }
+
+            @NonNull
+            @Override
+            public RectF getWindowTargetRect() {
+                if (mTargetRect != null) {
+                    return mTargetRect;
+                }
+                DeviceProfile dp = mDp;
+                float halfSize = Math.max(24f, dp.iconSizePx * 0.42f);
+                if (mContainer != null && mContainer.getHotseat() != null
+                        && mContainer.getHotseat().isAttachedToWindow()
+                        && !dp.isVerticalBarLayout()) {
+                    Hotseat hotseat = mContainer.getHotseat();
+                    View qsb = hotseat.getQsb();
+                    if (qsb != null && qsb.isAttachedToWindow() && qsb.isShown()
+                            && qsb.getWidth() > 0 && qsb.getHeight() > 0) {
+                        RectF qsbBounds = new RectF();
+                        FloatingIconView.getLocationBoundsForView(
+                                mContainer, qsb, false, qsbBounds, new Rect());
+                        float cx = qsbBounds.centerX();
+                        float cy = qsbBounds.centerY();
+                        mTargetRect = new RectF(
+                                cx - halfSize, cy - halfSize, cx + halfSize, cy + halfSize);
+                        return mTargetRect;
+                    }
+                    float availableW = dp.getDeviceProperties().getAvailableWidthPx();
+                    float availableH = dp.getDeviceProperties().getAvailableHeightPx();
+                    float cx = availableW / 2f;
+                    float cy = availableH - Math.max(
+                            dp.hotseatBarBottomSpacePx, dp.iconSizePx * 0.55f);
+                    mTargetRect = new RectF(
+                            cx - halfSize, cy - halfSize, cx + halfSize, cy + halfSize);
+                    return mTargetRect;
+                }
+                mTargetRect = new RectF(super.getWindowTargetRect());
+                return mTargetRect;
+            }
+
+            @Override
+            public void setAnimation(RectFSpringAnim anim) {
+                super.setAnimation(anim);
+                mSiblingAnimation = anim;
+            }
+
+            @Override
+            protected float getWindowAlpha(float progress) {
+                if (progress <= 0.68f) {
+                    return 1f;
+                }
+                if (progress >= 0.95f) {
+                    return 0f;
+                }
+                return Utilities.mapToRange(progress, 0.68f, 0.95f, 1f, 0f, ACCELERATE_1_5);
+            }
+
+            @Override
+            protected void playScalingRevealAnimation() {
+                if (mContainer != null) {
+                    new ScalingWorkspaceRevealAnim(
+                            mContainer,
+                            mSiblingAnimation,
+                            getWindowTargetRect(),
+                            true /* playAlphaReveal */).start();
+                }
+            }
+        };
     }
 
     private HomeAnimationFactory createIconHomeAnimationFactory(

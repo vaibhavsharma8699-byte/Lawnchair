@@ -18,4 +18,4 @@
 -->
 
 <pathInterpolator xmlns:android="http://schemas.android.com/apk/res/android"
-    android:pathData="M 0, 0 C 0.1217, 0.0462, 0.15, 0.4686, 0.1667, 0.66 C 0.1834, 0.8878, 0.1667, 1, 1, 1"/>
+    android:pathData="M 0,0 C 0.06,0.90 0.16,1.0 1.0,1.0"/>

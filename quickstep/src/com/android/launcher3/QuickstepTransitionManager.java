@@ -202,13 +202,13 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
      */
     public static final int STATUS_BAR_TRANSITION_PRE_DELAY = 96;
 
-    public static final long APP_LAUNCH_DURATION = 500;
+    public static final long APP_LAUNCH_DURATION = 340;
 
-    public static final long APP_LAUNCH_ALPHA_DURATION = 50;
-    public static final long APP_LAUNCH_ALPHA_START_DELAY = 25;
+    public static final long APP_LAUNCH_ALPHA_DURATION = 55;
+    public static final long APP_LAUNCH_ALPHA_START_DELAY = 15;
 
-    public static final int ANIMATION_NAV_FADE_IN_DURATION = 266;
-    public static final int ANIMATION_NAV_FADE_OUT_DURATION = 133;
+    public static final int ANIMATION_NAV_FADE_IN_DURATION = 180;
+    public static final int ANIMATION_NAV_FADE_OUT_DURATION = 90;
     public static final long ANIMATION_DELAY_NAV_FADE_IN =
             APP_LAUNCH_DURATION - ANIMATION_NAV_FADE_IN_DURATION;
     public static final Interpolator NAV_FADE_IN_INTERPOLATOR =
@@ -216,21 +216,21 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
     public static final Interpolator NAV_FADE_OUT_INTERPOLATOR =
             new PathInterpolator(0.2f, 0f, 1f, 1f);
 
-    public static final int RECENTS_LAUNCH_DURATION = 336;
-    private static final int LAUNCHER_RESUME_START_DELAY = 100;
-    private static final int CLOSING_TRANSITION_DURATION_MS = 250;
-    public static final int SPLIT_LAUNCH_DURATION = 370;
-    public static final int SPLIT_DIVIDER_ANIM_DURATION = 100;
+    public static final int RECENTS_LAUNCH_DURATION = 260;
+    private static final int LAUNCHER_RESUME_START_DELAY = 70;
+    private static final int CLOSING_TRANSITION_DURATION_MS = 230;
+    public static final int SPLIT_LAUNCH_DURATION = 280;
+    public static final int SPLIT_DIVIDER_ANIM_DURATION = 90;
 
-    public static final int CONTENT_ALPHA_DURATION = 217;
-    public static final int TRANSIENT_TASKBAR_TRANSITION_DURATION = 417;
-    public static final int PINNED_TASKBAR_TRANSITION_DURATION = 600;
-    public static final int TASKBAR_TO_APP_DURATION = 600;
+    public static final int CONTENT_ALPHA_DURATION = 160;
+    public static final int TRANSIENT_TASKBAR_TRANSITION_DURATION = 290;
+    public static final int PINNED_TASKBAR_TRANSITION_DURATION = 360;
+    public static final int TASKBAR_TO_APP_DURATION = 360;
     // TODO(b/236145847): Tune TASKBAR_TO_HOME_DURATION to 383 after conflict with unlock animation
     // is solved.
-    private static final int TASKBAR_TO_HOME_DURATION_FAST = 300;
-    private static final int TASKBAR_TO_HOME_DURATION_SLOW = 1000;
-    public static final int CONTENT_SCALE_DURATION = 350;
+    private static final int TASKBAR_TO_HOME_DURATION_FAST = 240;
+    private static final int TASKBAR_TO_HOME_DURATION_SLOW = 700;
+    public static final int CONTENT_SCALE_DURATION = 250;
 
     private static final int MAX_NUM_TASKS = 5;
 
